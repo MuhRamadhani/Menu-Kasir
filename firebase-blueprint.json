@@ -1,0 +1,229 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated merchant profile stored at /users/{userId}.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the merchant",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the merchant",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "ProductItem": {
+      "title": "ProductItem",
+      "description": "Cashier menu product item owned by a merchant.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Menu item name",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "price": {
+          "type": "integer",
+          "description": "Price in IDR"
+        },
+        "image": {
+          "type": "string",
+          "description": "Menu image path or compressed data URL",
+          "minLength": 1,
+          "maxLength": 300000
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Ordering index"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["ownerId", "name", "price", "image", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "SaleEntryItem": {
+      "title": "SaleEntryItem",
+      "description": "Individual recorded sale cup entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "product": {
+          "type": "string",
+          "description": "Product ID reference",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "description": "Local sale date (YYYY-MM-DD)",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "time": {
+          "type": "string",
+          "description": "Local sale time (HH:mm)",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "created": {
+          "type": "number",
+          "description": "Epoch timestamp in milliseconds for sorting"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        }
+      },
+      "required": ["ownerId", "product", "date", "time", "created", "createdAt"]
+    },
+    "TransactionItem": {
+      "title": "TransactionItem",
+      "description": "Incoming payment notification log synced from AH Listener.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "clientTxId": {
+          "type": "integer",
+          "description": "Numeric transaction ID"
+        },
+        "amount": {
+          "type": "integer",
+          "description": "Transaction amount in IDR"
+        },
+        "title": {
+          "type": "string",
+          "description": "Payment notification title",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "sender": {
+          "type": "string",
+          "description": "Sender name if available",
+          "maxLength": 120
+        },
+        "source": {
+          "type": "string",
+          "description": "Payment source or bank",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "rawMessage": {
+          "type": "string",
+          "description": "Raw notification text",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["SUCCESS", "PENDING"],
+          "description": "Payment processing status",
+          "maxLength": 20
+        },
+        "time": {
+          "type": "string",
+          "description": "Display time (HH:mm)",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "createdAtIso": {
+          "type": "string",
+          "description": "ISO timestamp string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        }
+      },
+      "required": [
+        "ownerId",
+        "clientTxId",
+        "amount",
+        "title",
+        "sender",
+        "source",
+        "rawMessage",
+        "status",
+        "time",
+        "createdAtIso",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Merchant profile root document for ownership and relational integrity."
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/ProductItem" },
+      "description": "Merchant's cashier menu items."
+    },
+    "/users/{userId}/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/SaleEntryItem" },
+      "description": "Merchant's recorded sales entries."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/TransactionItem" },
+      "description": "Merchant's incoming payment listener logs."
+    }
+  }
+}
